@@ -1,0 +1,12 @@
+{
+  "name": "kabir AI assistant  ",
+  "description": "A futuristic voice-activated AI assistant inspired by Jarvis, featuring real-time conversation and system monitoring.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

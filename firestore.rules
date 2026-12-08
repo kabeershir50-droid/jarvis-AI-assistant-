@@ -1,0 +1,68 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: memories
+// Document ID: auto-generated
+// Fields:
+//   - content: string (required, 1-1000 chars) - The information to remember
+//   - subject: string (required, 1-100 chars) - Who/what it's about
+//   - uid: string (required) - Owner UID
+//   - createdAt: timestamp (required) - Creation time
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isValidMemory(data) {
+      return data.keys().hasAll(['content', 'subject', 'uid', 'createdAt']) &&
+             data.keys().hasOnly(['content', 'subject', 'uid', 'createdAt']) &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1000 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+             data.uid == request.auth.uid &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /memories/{memoryId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidMemory(request.resource.data);
+      allow update: if isDocOwner() && isValidMemory(request.resource.data) && 
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isDocOwner();
+    }
+
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.keys().hasAll(['email', 'role']) &&
+               data.email is string &&
+               data.role in ['admin', 'user'];
+      }
+      
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'user';
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role;
+    }
+  }
+}

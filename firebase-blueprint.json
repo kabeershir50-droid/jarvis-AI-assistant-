@@ -1,0 +1,35 @@
+{
+  "entities": {
+    "Memory": {
+      "title": "Memory",
+      "description": "A piece of information that Jarvis should remember about the user or others.",
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "The information to be remembered."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Who or what this memory is about (e.g., 'Boss', 'Family', 'Work')."
+        },
+        "uid": {
+          "type": "string",
+          "description": "The ID of the user who owns this memory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the memory was created."
+        }
+      },
+      "required": ["content", "subject", "uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "memories": {
+      "schema": "Memory",
+      "description": "Collection of memories stored by Jarvis."
+    }
+  }
+}
